@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     JWT_SECRET_KEY: str = Field(min_length=16)
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 43200  # 30 days
 
     DATABASE_URL: str = ""
     POSTGRES_URL: str = ""
