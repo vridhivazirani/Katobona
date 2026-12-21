@@ -448,13 +448,19 @@ export default function LessonEnginePage() {
                         </div>
                       )}
 
-                      {gp.common_mistakes?.length > 0 && (
+                      {Array.isArray(gp.common_mistakes) && gp.common_mistakes.length > 0 && (
                         <div className="space-y-2 pt-2 border-t border-[#EFE9DE]">
                           <p className="text-xs font-semibold uppercase tracking-wider text-[#C83E2B]">Common Mistakes</p>
                           {gp.common_mistakes.map((m: any, idx: number) => (
                             <div key={idx} className="text-xs space-y-1 bg-[#C83E2B]/5 p-3 rounded-lg">
-                              <p><span className="line-through text-[#C83E2B] jp-text">{m.mistake}</span> → <strong className="text-[#3A6B4C] jp-text">{m.correction}</strong></p>
-                              <p className="text-[#46423C]">{m.explanation}</p>
+                              {(m.mistake || m.correction) && (
+                                <p>
+                                  {m.mistake && <span className="line-through text-[#C83E2B] jp-text">{m.mistake}</span>}
+                                  {m.mistake && m.correction && " → "}
+                                  {m.correction && <strong className="text-[#3A6B4C] jp-text">{m.correction}</strong>}
+                                </p>
+                              )}
+                              {m.explanation && <p className="text-[#46423C]">{m.explanation}</p>}
                             </div>
                           ))}
                         </div>

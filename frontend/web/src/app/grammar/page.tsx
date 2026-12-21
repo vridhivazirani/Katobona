@@ -375,24 +375,41 @@ export default function GrammarPage() {
                     )}
 
                     {/* Common Mistakes */}
-                    {activeGrammar.common_mistakes?.length > 0 && (
-                      <section className="space-y-2">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C83E2B] inline-flex items-center gap-1.5">
-                          <AlertTriangle className="h-3.5 w-3.5" /> Common Mistakes
-                        </h3>
-                        <div className="space-y-2">
-                          {activeGrammar.common_mistakes.map((cm: any, i: number) => (
-                            <div key={i} className="rounded-xl bg-[#C83E2B]/5 border border-[#C83E2B]/15 p-3.5 text-xs space-y-1">
-                              <p className="jp-text">
-                                <span className="line-through text-[#A63121] mr-2">{cm.mistake}</span>
-                                <span className="font-semibold text-[#3A6B4C]">→ {cm.correction}</span>
-                              </p>
-                              <p className="text-[#46423C]">{cm.explanation}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </section>
-                    )}
+                    {(() => {
+                      const raw = activeGrammar.common_mistakes;
+                      const list = Array.isArray(raw)
+                        ? raw
+                        : typeof raw === "string" && raw.trim()
+                        ? [{ explanation: raw }]
+                        : [];
+                      if (list.length === 0) return null;
+                      return (
+                        <section className="space-y-2">
+                          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C83E2B] inline-flex items-center gap-1.5">
+                            <AlertTriangle className="h-3.5 w-3.5" /> Common Mistakes
+                          </h3>
+                          <div className="space-y-2">
+                            {list.map((cm: any, i: number) =>
+                              typeof cm === "string" ? (
+                                <div key={i} className="rounded-xl bg-[#C83E2B]/5 border border-[#C83E2B]/15 p-3.5 text-xs text-[#46423C]">
+                                  {cm}
+                                </div>
+                              ) : (
+                                <div key={i} className="rounded-xl bg-[#C83E2B]/5 border border-[#C83E2B]/15 p-3.5 text-xs space-y-1">
+                                  {(cm.mistake || cm.correction) && (
+                                    <p className="jp-text">
+                                      {cm.mistake && <span className="line-through text-[#A63121] mr-2">{cm.mistake}</span>}
+                                      {cm.correction && <span className="font-semibold text-[#3A6B4C]">→ {cm.correction}</span>}
+                                    </p>
+                                  )}
+                                  {cm.explanation && <p className="text-[#46423C]">{cm.explanation}</p>}
+                                </div>
+                              )
+                            )}
+                          </div>
+                        </section>
+                      );
+                    })()}
 
                     {/* Prev / Next Navigation */}
                     <div className="flex items-center justify-between pt-4 border-t border-[#EFE9DE]">
