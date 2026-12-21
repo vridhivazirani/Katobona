@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Kotoba AI",
+    "slug": "kotoba-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FAF7F2",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ai.kotoba.genki"
+    },
+    "android": {
+      "package": "ai.kotoba.genki",
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF7F2"
+      }
+    }
+  }
+}

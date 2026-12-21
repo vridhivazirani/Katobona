@@ -1,0 +1,15 @@
+# Private textbooks, renders, secrets, and non-web artifacts
+uploads/
+*.pdf
+.env
+.env.*
+!.env.example
+backend/.venv/
+backend/.pytest_cache/
+backend/**/__pycache__/
+backend/app/ingestion/bin/
+frontend/mobile/
+frontend/web/.next/
+frontend/web/node_modules/
+*.log
+.DS_Store

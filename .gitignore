@@ -1,0 +1,34 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/web/.env.local
+frontend/mobile/.env
+
+# Private Uploaded Textbooks & Page Renders (Copyright Protected)
+uploads/
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Next.js / Expo
+node_modules/
+.next/
+out/
+.expo/
+dist/
+build/
+*.tsbuildinfo
+
+# Compiled binaries & OS
+backend/app/ingestion/bin/
+.DS_Store
+*.log

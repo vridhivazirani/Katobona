@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #FAF7F2;
+  --bg-paper: #FFFFFF;
+  --bg-sand: #F2ECE2;
+  --border-washi: #E5DDD0;
+  --ink-charcoal: #1C1B19;
+  --ink-muted: #5F5A52;
+  --vermilion: #C83E2B;
+  --vermilion-dark: #A63121;
+  --indigo: #2B4A6F;
+  --matcha: #3A6B4C;
+}
+
+html,
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink-charcoal);
+  font-family: var(--font-sans), "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), "Noto Serif JP", Georgia, serif;
+}
+
+.jp-text {
+  font-family: var(--font-jp), "Noto Sans JP", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.paper-card {
+  background: var(--bg-paper);
+  border: 1px solid var(--border-washi);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(28, 27, 25, 0.03);
+}
+
+.btn-primary {
+  background-color: var(--vermilion);
+  color: #ffffff;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--vermilion-dark);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: var(--bg-paper);
+  color: var(--ink-charcoal);
+  border: 1px solid var(--border-washi);
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-sand);
+  border-color: #d6cbb9;
+}
