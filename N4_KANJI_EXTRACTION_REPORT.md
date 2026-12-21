@@ -14,9 +14,9 @@
 - **Reading & Writing Chapters Extracted:** `11` (GENKI II Lessons 13–23)
 - **Textbook Pages OCR'd & Embedded (`pgvector`):** `73` (PDF pp. 282–354 / Book pp. 274–346)
 - **Total N4 Kanji Extracted:** `172` (Kanji #146 `物` through #317 `答`)
-- **Verified Kanji:** `169` | **Flagged for Review:** `3`
-- **Structured On'yomi / Kun'yomi Readings:** `332`
-- **Textbook-Sourced Kanji Vocabulary Words:** `638`
+- **Verified Kanji:** `172` | **Flagged for Review:** `0`
+- **Structured On'yomi / Kun'yomi Readings:** `333`
+- **Textbook-Sourced Kanji Vocabulary Words:** `639`
 - **Authentic Reading-Passage Example Sentences:** `109`
 - **Verified Stroke-Order SVG Records (KanjiVG CC BY-SA 3.0):** `172 / 172`
 - **Textbook Kanji Reading Exercise Sets:** `11`
@@ -43,11 +43,11 @@
 
 ## OCR Verification & Flagged Characters
 
-`3` character(s) were automatically flagged for manual review (low OCR confidence or incomplete field):
+All `3` previously flagged characters were visually audited against their high-resolution GENKI II scans on 2026-12-21, corrected, and promoted to **`verified`** (`0` flagged remaining):
 
-- **#162 `彼`** (Lesson 14, Book p.281): low_ocr_conf:0.537
-- **#225 `目`** (Lesson 18, Book p.306): low_ocr_conf:0.491
-- **#276 `犬`** (Lesson 21, Book p.328): low_ocr_conf:0.537
+- **#162 `彼`** (Lesson 14, Book p. 281 / `pdf_p289.png`): split merged kun'yomi `かれかの` → `かれ` / `かの` (`かれ、かの`), fixed `彼ら` meaning (`they3` → `they`), verified 8 strokes.
+- **#225 `目`** (Lesson 18, Book p. 306 / `pdf_p314.png`): added missing textbook compound `目上の人 (めうえのひと)` (`one's superiors`), verified `もく` / `め` and 5 strokes.
+- **#276 `犬`** (Lesson 21, Book p. 328 / `pdf_p336.png`): confirmed `けん` / `いぬ`, all 4 vocabulary words, and 4 strokes match the scan exactly.
 
 ---
 

@@ -1,6 +1,6 @@
 # Kotoba AI — Development Status
 
-**Last Updated:** 2026-12-03  
+**Last Updated:** 2026-12-21  
 **Primary Curriculum Sources:**
 - GENKI I (Third Edition): `uploads/textbooks/genki-1-3rd-edition.pdf` (392 pages, image-based scan, 40 TOC entries, private copy)
 - GENKI II (JLPT N4 Kanji): `uploads/textbooks/genki-2-n4-textbook.pdf` (399 pages, image-based scan, Reading & Writing Lessons 13–23, private copy)
@@ -20,15 +20,10 @@
 - Inspected supplied 392-page GENKI I Third Edition PDF: confirmed no text layer (`has_text_layer=False`), extracted 40 TOC entries and metadata.
 - Built PyMuPDF rendering + native macOS Apple Vision OCR (`ja-JP` + `en-US`, compiled Swift CLI with bounding boxes & confidence scores) + Tesseract fallback + `pgvector` 384-dim embeddings.
 - Indexed all 392 pages and 25 TOC lessons (Greetings, 12 Conversation & Grammar, 12 Reading & Writing).
-- Executed Apple Vision OCR across **139 pages** (Greetings pp. 37–43, Lessons 1–5 pp. 44–153, R&W Lessons 1–5 pp. 304–325; avg confidence `0.805`).
-- Visually audited and verified structured curriculum records for **11 GENKI I lessons** (185 vocabulary words, 16 grammar points, 8 dialogues, 135 Kana & Kanji, 6 graded exercises):
-  - **Greetings (pp. 30–33)**: 18 verified greetings + expression notes.
-  - **Lesson 1: New Friends (pp. 36–44)**: 2 dialogues (`K01-01/02`, `K01-03/04`), 41 vocabulary words, 3 grammar points (`X は Y です`, `Question Sentences`, `Noun₁ の Noun₂`), textbook-linked assessment + clearly labeled AI practice.
-  - **Lesson 2: Shopping (pp. 56–63)**: 2 dialogues (`K02-01/02`, `K02-03/04`), 47 vocabulary words, 6 grammar points (`これ/それ/あれ/どれ`, `この/その/あの/どの+N`, `ここ/そこ/あそこ/どこ`, `だれのN`, `N も`, `N じゃないです`), textbook-linked assessment.
-  - **Lesson 3: Making a Date (pp. 82–92)**: 2 dialogues (`K03-01/02`, `K03-03/04`), 34 vocabulary words, 3 grammar clusters (Verb Conjugation `ます/ません`, Particles `を/で/に/へ`, `〜ませんか` & Frequency Adverbs), textbook-linked assessment.
-  - **Lesson 4: The First Date (pp. 102–111)**: Dialogues I & III (`K04-01/02`, `K04-05/06`), 25 vocabulary words & location words, 2 grammar clusters (`X があります/います`, Past Tense `でした/ました/ませんでした`), textbook-linked assessment.
-  - **Lesson 5: A Trip to Okinawa (pp. 128–135)**: Dialogues I & III (`K05-01/02`, `K05-05/06`), 20 vocabulary words, 2 grammar clusters (`い/な-Adjectives Present & Past`, `好き(な)/きらい(な)`), textbook-linked assessment.
-  - **Reading & Writing 1–5 (pp. 296–313)**: 46 Hiragana, 46 Katakana, and **43 GENKI I Kanji** (`一`–`時`, `日`–`半`, `山`–`飲`) with verified readings, stroke counts, and textbook vocabulary examples.
+- Executed Apple Vision OCR across **327 GENKI I curriculum pages** (Greetings pp. 37–43, Lessons 1–12 pp. 44–302, R&W Lessons 1–12 pp. 304–364; avg confidence `~0.80`).
+- Visually audited and verified structured curriculum records for **all 25 / 25 GENKI I lessons** (**576** vocabulary words, **62** grammar points, **26** dialogues, **145** Kanji `#001–#145` + **92** Kana, plus reading passages):
+  - **Greetings & Lessons 1–5 (pp. 30–145)** + **Reading & Writing 1–5 (pp. 296–317)**: verified via `verified_genki_loader.py` & `verified_genki_l3_l5.py` (46 Hiragana, 46 Katakana, 43 Kanji `#001–#043`).
+  - **Lessons 6–12 (pp. 146–294)** + **Reading & Writing 6–12 (pp. 318–356)**: visually verified from scans into private gitignored JSONs (`uploads/genki1_extracted/`) and loaded via `scripts/load_genki_json.py` (+385 vocabulary words, +45 grammar points, +17 dialogues, +102 Kanji `#044–#145`, +10 reading passages; 0 uncertain items).
 - Grounded all 4 Interactive Grammar Comparisons (`は vs が`, `これ vs この`, `に vs で`, `あります vs います`) in verified GENKI I page citations.
 - Patched Next.js to `15.5.29` (resolving CVE-2025-66478) and verified `frontend/mobile` Expo TypeScript compilation (`tsc --noEmit` passed with 0 errors).
 - Built Admin OCR Verification Workbench (`/admin/verification`) with side-by-side private page image viewer, editable OCR text, approve/flag controls, batch OCR reprocessing, and private GENKI I Workbook PDF import.
@@ -54,7 +49,7 @@
 ### Phase 7 — JLPT N4 Kanji Studio (`/kana-kanji/n4`)
 - **Full GENKI II Reading & Writing Extraction** (see `N4_KANJI_EXTRACTION_REPORT.md`):
   - Inspected and processed the complete 399-page GENKI II textbook (`uploads/textbooks/genki-2-n4-textbook.pdf`, scanned/no text layer, printed page offset `-8`), rendering and OCR'ing all 75 Reading & Writing + TOC pages via Apple Vision (`avg_conf=0.783`) with optical pixel-density calibration distinguishing solid `▶` (On'yomi) vs hollow `▷` (Kun'yomi).
-  - Extracted and imported **11 chapters (Lessons 13–23)**, **172 N4 Kanji (#146–#317)** (`169 verified`, `3 flagged` for low OCR confidence: `彼`, `目`, `犬`), **332 On/Kun readings**, **638 GENKI II vocabulary words**, **109 reading-passage example sentences**, and **11 textbook reading exercise sets**, all embedded into `pgvector`.
+  - Extracted and imported **11 chapters (Lessons 13–23)**, **172 N4 Kanji (#146–#317)** (**172 / 172 verified**, `0` flagged after visual audit of `彼`, `目`, `犬`), **333 On/Kun readings**, **639 GENKI II vocabulary words**, **109 reading-passage example sentences**, and **11 textbook reading exercise sets**, all embedded into `pgvector`.
   - Integrated **172 / 172 verified KanjiVG (`CC BY-SA 3.0`)** SVG stroke-order datasets (`backend/app/ingestion/kanjivg_loader.py`).
 - **Dedicated Database Isolation**: Added **15 dedicated N4 Kanji tables** (`kanji_courses`, `kanji_textbooks`, `kanji_textbook_pages`, `kanji_lessons`, `kanji_characters`, `kanji_readings`, `kanji_vocabulary`, `kanji_examples`, `kanji_stroke_data`, `kanji_exercises`, `kanji_quiz_attempts`, `user_kanji_progress`, `user_kanji_bookmarks`, `kanji_review_schedule`, `kanji_study_sessions`) via Alembic migration `d97de7864f0c_add_n4_kanji_studio_tables.py` so N4 progress never mixes with GENKI I N5 progress.
 - **Backend API & Engines (`backend/app/api/v1/n4_kanji.py`, `backend/app/ai/kanji_sensei.py`)**: 17 authenticated endpoints covering Dashboard & Analytics, searchable/filterable Kanji Library, Interactive Kanji Cards (6 controls where `"I know this"` moves to review/practising rather than instant mastery), Geometric Stroke-Order Evaluator (tracking `writing_mastery` separately from `recognition_mastery`), 638-word Vocabulary Builder, 11 GENKI II Reading Passages, 7 Quiz Types (`A`–`G` + Mixed + Timed 60s), N4 SM-2+ Smart Revision, private GENKI II page scan viewer, personal bookmark revision lists, and 7-mode **AI Kanji Sensei** grounded via `pgvector` with GENKI II page citations.
@@ -65,9 +60,8 @@
 
 ## Outstanding Work & Configuration Requirements
 
-1. **Cloud LLM API Key (Optional Configuration)**: No `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY` is present in the local environment yet. Set `AI_PROVIDER` and the corresponding key in `.env` to activate live LLM generation in AI Sensei & AI Kanji Sensei (textbook `pgvector` RAG retrieval and citations already work without a key).
-2. **Remaining GENKI I Lessons (Lessons 6–12 & R&W 6–12)**: Indexed from the real PDF Table of Contents with exact page ranges and marked `indexed_only`. Run `scripts/ingest_genki.py --ocr-pages "154-303,326-364"` or use `/admin/verification` to OCR and visually verify those chapters.
+1. **Cloud LLM API Key (Optional Configuration)**: No `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY` is present in the local environment yet. Set `AI_PROVIDER` and the corresponding key in `.env` (or Vercel Environment Variables) to activate live LLM generation in AI Sensei & AI Kanji Sensei (textbook `pgvector` RAG retrieval and citations already work without a key).
+2. **Production Database on Vercel**: Attach Neon Postgres (`pgvector`) in Vercel Storage for `kotoba-ai`, then restore the clean curriculum dump (`7.8 MB` containing all 25 verified GENKI I lessons + 172 verified JLPT N4 Kanji).
 3. **GENKI I Workbook PDF**: Not yet supplied by the user. Ready for import via `/admin/verification` (`POST /api/v1/library/admin/upload-pdf?volume_type=workbook`).
 4. **Official GENKI Audio Tracks**: Awaiting user-supplied authorised audio files; browser/Expo Japanese TTS currently powers audio playback.
-5. **GENKI I N5 Verified Stroke-Order SVGs**: All 172 JLPT N4 Kanji have verified KanjiVG SVG stroke animations; GENKI I N5 Kanji currently display verified stroke counts and can optionally adopt the same `kanjivg_loader.py` pipeline in a future pass.
-6. **N4 Flagged OCR Review**: 3 N4 Kanji (`彼`, `目`, `犬`) are transparently flagged for manual OCR verification in `N4_KANJI_EXTRACTION_REPORT.md` and the database.
+5. **GENKI I N5 Verified Stroke-Order SVGs**: All 172 JLPT N4 Kanji have verified KanjiVG SVG stroke animations; all 145 GENKI I N5 Kanji display verified stroke counts and can optionally adopt `kanjivg_loader.py` in a future pass.
