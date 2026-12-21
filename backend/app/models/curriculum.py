@@ -79,6 +79,7 @@ class Kanji(Base):
     meaning: Mapped[str] = mapped_column(String(255), nullable=False)
     stroke_count: Mapped[int | None] = mapped_column(Integer)
     stroke_order_source: Mapped[str | None] = mapped_column(String(120))  # null if no verified stroke SVG data
+    stroke_data: Mapped[dict | None] = mapped_column(JSONB)  # verified KanjiVG SVG stroke paths
     vocabulary_examples: Mapped[list | None] = mapped_column(JSONB)  # [{word, reading, meaning}]
     pdf_page_number: Mapped[int | None] = mapped_column(Integer)
     book_page_label: Mapped[str | None] = mapped_column(String(32))

@@ -31,11 +31,13 @@ export function StrokeAnimatorCanvas({
   kanjiId,
   character,
   strokeData,
+  evaluateEndpoint = "/n4-kanji/writing/evaluate",
   onEvaluated,
 }: {
   kanjiId: string;
   character: string;
   strokeData: StrokeData | null;
+  evaluateEndpoint?: string;
   onEvaluated?: (res: any) => void;
 }) {
   const [visibleStrokes, setVisibleStrokes] = useState<number>(strokeData?.stroke_count || 0);
@@ -149,7 +151,7 @@ export function StrokeAnimatorCanvas({
   const submitEvaluation = async (selfPassed?: boolean) => {
     setEvaluating(true);
     try {
-      const res = await apiFetch("/n4-kanji/writing/evaluate", {
+      const res = await apiFetch(evaluateEndpoint, {
         method: "POST",
         body: JSON.stringify({
           kanji_id: kanjiId,

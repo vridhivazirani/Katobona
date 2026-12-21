@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
+import math
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -851,6 +853,10 @@ def list_kanji_kana(
         m.kanji_id: m
         for m in db.scalars(select(UserKanjiMastery).where(UserKanjiMastery.user_id == current_user.id)).all()
     }
+    lesson_map = {
+        l.id: {"lesson_number": l.lesson_number, "title_en": l.title_en}
+        for l in db.scalars(select(Lesson)).all()
+    }
     return {
         "characters": [
             {
@@ -862,10 +868,13 @@ def list_kanji_kana(
                 "romaji": k.romaji,
                 "meaning": k.meaning,
                 "stroke_count": k.stroke_count,
-                "stroke_order_source": k.stroke_order_source,  # null when no verified stroke diagram dataset is loaded
+                "stroke_order_source": k.stroke_order_source,
+                "stroke_data": k.stroke_data,
                 "vocabulary_examples": k.vocabulary_examples or [],
                 "book_page_label": k.book_page_label,
                 "pdf_page_number": k.pdf_page_number,
+                "lesson_number": lesson_map[k.lesson_id]["lesson_number"] if k.lesson_id in lesson_map else None,
+                "lesson_title": lesson_map[k.lesson_id]["title_en"] if k.lesson_id in lesson_map else None,
                 "mastery": {
                     "recognition_mastery": round(mastery_map[k.id].recognition_mastery, 1) if k.id in mastery_map else 0.0,
                     "writing_mastery": round(mastery_map[k.id].writing_mastery, 1) if k.id in mastery_map else 0.0,
@@ -875,6 +884,144 @@ def list_kanji_kana(
             }
             for k in items
         ]
+    }
+
+
+class _N5StrokePoint(BaseModel):
+    x: float
+    y: float
+
+
+class _N5DrawnStroke(BaseModel):
+    points: list[_N5StrokePoint] = Field(default_factory=list)
+
+
+class N5WritingEvaluateRequest(BaseModel):
+    kanji_id: uuid.UUID
+    strokes: list[_N5DrawnStroke] = Field(default_factory=list)
+    canvas_size: float = Field(default=260.0, gt=0)
+    self_passed: bool | None = None
+    response_time_ms: int | None = None
+
+
+@router.post("/kanji-kana/writing/evaluate")
+def evaluate_n5_handwriting(
+    payload: N5WritingEvaluateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Compare N5 learner strokes against verified KanjiVG stroke data and update writing mastery separately."""
+    k = db.get(Kanji, payload.kanji_id)
+    if not k:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Character not found.")
+
+    sd = k.stroke_data if isinstance(k.stroke_data, dict) else None
+    stroke_feedback: list[dict] = []
+    passed = False
+    score_pct = 0.0
+
+    if sd and sd.get("is_verified") and sd.get("stroke_paths") and payload.strokes:
+        ref_strokes = sd["stroke_paths"]
+        scale = 109.0 / payload.canvas_size
+        matched_scores: list[float] = []
+
+        for idx, ref in enumerate(ref_strokes):
+            if idx >= len(payload.strokes) or not payload.strokes[idx].points:
+                stroke_feedback.append({"stroke": idx + 1, "status": "missing", "score": 0})
+                matched_scores.append(0.0)
+                continue
+            pts = payload.strokes[idx].points
+            u_sx, u_sy = pts[0].x * scale, pts[0].y * scale
+            u_ex, u_ey = pts[-1].x * scale, pts[-1].y * scale
+
+            start_dist = math.hypot(u_sx - ref["start_x"], u_sy - ref["start_y"])
+            end_dist = math.hypot(u_ex - ref["end_x"], u_ey - ref["end_y"])
+
+            r_dx, r_dy = ref["end_x"] - ref["start_x"], ref["end_y"] - ref["start_y"]
+            u_dx, u_dy = u_ex - u_sx, u_ey - u_sy
+            r_len = math.hypot(r_dx, r_dy)
+            u_len = math.hypot(u_dx, u_dy)
+            dir_sim = 1.0
+            if r_len > 4.0 and u_len > 4.0:
+                dir_sim = max(0.0, (r_dx * u_dx + r_dy * u_dy) / (r_len * u_len))
+
+            pos_score = max(0.0, 1.0 - ((start_dist + end_dist) / 110.0))
+            st_score = round((0.6 * pos_score + 0.4 * dir_sim) * 100, 1)
+            matched_scores.append(st_score)
+            stroke_feedback.append({
+                "stroke": idx + 1,
+                "status": "good" if st_score >= 55 else "check_direction_or_position",
+                "score": st_score,
+            })
+
+        extra_strokes = max(0, len(payload.strokes) - len(ref_strokes))
+        raw_avg = sum(matched_scores) / max(len(ref_strokes), 1)
+        score_pct = round(max(0.0, raw_avg - extra_strokes * 8.0), 1)
+        passed = score_pct >= 58.0 and abs(len(payload.strokes) - len(ref_strokes)) <= max(1, len(ref_strokes) // 4)
+        summary_msg = (
+            f"Stroke comparison vs KanjiVG ({len(payload.strokes)}/{len(ref_strokes)} strokes): {score_pct}% geometric match."
+            + (" Well done!" if passed else " Check stroke order, count, or start position and retry.")
+        )
+    elif payload.self_passed is not None:
+        passed = payload.self_passed
+        score_pct = 100.0 if passed else 0.0
+        summary_msg = "Recorded writing self-assessment."
+    else:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Provide drawn strokes or self_passed.")
+
+    m = db.scalar(
+        select(UserKanjiMastery).where(
+            UserKanjiMastery.user_id == current_user.id,
+            UserKanjiMastery.kanji_id == k.id,
+        )
+    )
+    if not m:
+        m = UserKanjiMastery(user_id=current_user.id, kanji_id=k.id)
+        db.add(m)
+        db.flush()
+
+    rev, delta = _upsert_review_item(
+        db,
+        user_id=current_user.id,
+        item_type="kanji",
+        item_id=k.id,
+        item_label=k.character,
+        item_sublabel=f"{k.meaning} ({k.romaji or k.onyomi or k.kunyomi or ''})",
+        is_correct=passed,
+        response_time_ms=payload.response_time_ms,
+        confidence=4 if passed else 2,
+    )
+    m.writing_attempts += 1
+    if passed:
+        m.writing_correct += 1
+    m.writing_mastery = round(max(0.0, min(100.0, m.writing_mastery + delta)), 1)
+    m.last_reviewed_at = datetime.now(timezone.utc)
+
+    db.add(StudySession(
+        user_id=current_user.id,
+        lesson_id=k.lesson_id,
+        activity_type="kanji",
+        duration_seconds=max(15, round((payload.response_time_ms or 20000) / 1000)),
+        items_reviewed=1,
+        accuracy_percent=score_pct,
+        summary=f"GENKI I {k.script_type} writing: {k.character} ({score_pct}%)",
+    ))
+    db.commit()
+
+    return {
+        "kanji_id": str(k.id),
+        "character": k.character,
+        "passed": passed,
+        "score_percent": score_pct,
+        "expected_strokes": sd["stroke_count"] if sd else k.stroke_count,
+        "drawn_strokes": len(payload.strokes),
+        "stroke_feedback": stroke_feedback,
+        "writing_mastery": m.writing_mastery,
+        "recognition_mastery": m.recognition_mastery,
+        "writing_score": m.writing_mastery,
+        "recognition_score": m.recognition_mastery,
+        "next_review_at": rev.next_review_at.isoformat(),
+        "feedback": summary_msg,
     }
 
 
