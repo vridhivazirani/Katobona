@@ -43,17 +43,19 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 @app.get("/health", tags=["Health"])
 def health_check():
-    db_ok = False
-    try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-            db_ok = True
-    except Exception as exc:
-        logger.error("DB healthcheck failed: %s", exc)
+    db_status = "not_configured"
+    if engine is not None:
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+                db_status = "connected"
+        except Exception as exc:
+            logger.error("DB healthcheck failed: %s", exc)
+            db_status = "error"
     return {
-        "status": "ok" if db_ok else "degraded",
+        "status": "ok" if db_status == "connected" else "degraded",
         "app": settings.APP_NAME,
-        "database": "connected" if db_ok else "error",
+        "database": db_status,
         "ai": get_ai_status(),
     }
 
